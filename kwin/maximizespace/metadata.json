@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "cy"
+            }
+        ],
+        "Description": "Maximizing a window moves it to its own new virtual desktop (like macOS Spaces); un-maximizing or minimizing moves it to the first desktop and removes its own.",
+        "Icon": "preferences-system-windows-script-test",
+        "Id": "maximizespace",
+        "License": "MIT",
+        "Name": "Maximize to Own Desktop",
+        "Version": "0.3.0"
+    },
+    "X-Plasma-API": "javascript"
+}

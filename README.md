@@ -38,3 +38,17 @@ Hinweise: `agnoster` braucht eine Powerline-fähige Schrift; die `de_DE`-Locale 
 [Herdr](https://herdr.dev)-Konfiguration (Theme, Keybindings für Plugin-Aktionen) plus `setup.sh`: verlinkt `config.toml` nach `~/.config/herdr/` und linkt die Plugins aus einem lokalen Clone von [`comcy/herdr-plugins`](https://github.com/comcy/herdr-plugins). Danach `herdr server reload-config`. Für die native **herdr-app**: `herdr/app/keys.json` (Keybindings, u. a. `ctrl-shift-g` → gh-watch) wird nach `~/.config/herdr-app/` kopiert (Backup `.bak`), Mods + Layout `main-code` kommen aus [`herdr-plugins/herdr-app`](https://github.com/comcy/herdr-plugins/tree/main/herdr-app) (`install.sh`). Danach `herdr-app do layout.switch --name main-code`.
 
 **Frischer Rechner:** `herdr/setup.sh` ausführen (klont `herdr-plugins` nach `~/Workspace/herdr-plugins`, falls es fehlt), dann `herdr-app do layout.switch --name main-code`. Voraussetzungen, die das Skript nicht installiert: `herdr`/`herdr-app`, `gh` (eingeloggt), `jq`, optional `az`+`az login` (ado-watch), `nvim`, `code`, `docker`.
+
+## kwin/
+
+Eigene KWin-Skripte, nur für KDE Plasma 6.
+
+| Skript | Zweck |
+|---|---|
+| [`maximizespace`](kwin/maximizespace/README.md) | Maximieren wie macOS Spaces: Das Fenster bekommt eine eigene Arbeitsfläche. Beim Aufheben oder Minimieren geht es auf die erste Arbeitsfläche, die eigene wird entfernt. **Achtung:** Beim Laden bleiben nur `Desktop`, `cY` und `Gaming` bestehen, alle anderen Arbeitsflächen werden entfernt (anpassbar über `PERMANENT` in `main.js`). |
+
+```sh
+kpackagetool6 --type=KWin/Script -i kwin/maximizespace
+kwriteconfig6 --file kwinrc --group Plugins --key maximizespaceEnabled true
+qdbus6 org.kde.KWin /KWin reconfigure
+```
