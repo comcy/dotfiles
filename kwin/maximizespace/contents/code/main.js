@@ -4,9 +4,13 @@
 // Window un-maximized / minimized  -> window goes to the first desktop, own desktop is removed if empty.
 // Window closed                    -> own desktop is removed, view returns to the origin desktop.
 //
+// On load: only the PERMANENT desktops are kept, leftovers of a previous session are removed.
+//
 // Debug: journalctl --user -f | grep maximizespace:
 
 const DEBUG = false;
+// Always present, matched by name. Every other desktop is removed when the script loads.
+const PERMANENT = ["Desktop", "cY", "Gaming"];
 const MAXIMIZE_FULL = 3; // KWin::MaximizeMode::MaximizeFull
 
 // key(window) -> { window, originId, ownId }
@@ -169,6 +173,45 @@ function attach(w) {
     w.desktopsChanged.connect(() => onDesktopsChanged(w));
 }
 
+// Create missing permanent desktops and remove all others. A maximized window on a leftover
+// desktop keeps it as its own desktop; any other window there goes to the first desktop.
+function cleanup() {
+    const keep = new Set();
+    let position = 0; // new ones go right after the previous permanent desktop
+    for (const name of PERMANENT) {
+        if (!workspace.desktops.some(d => d.name === name)) {
+            workspace.createDesktop(position, name);
+        }
+        const desktop = workspace.desktops.find(d => d.name === name);
+        if (desktop) {
+            keep.add(desktop.id);
+            position = desktopIndex(desktop.id) + 1;
+        }
+    }
+    const first = workspace.desktops.find(d => d.name === PERMANENT[0]);
+    if (!first) {
+        return; // desktop limit reached, better remove nothing
+    }
+    for (const d of workspace.desktops.filter(x => !keep.has(x.id))) {
+        const windows = workspace.windowList().filter(w => w.desktops.some(x => x.id === d.id));
+        const owner = windows.find(w => eligible(w) && w.maximizeMode === MAXIMIZE_FULL);
+        for (const w of windows) {
+            if (owner && (w === owner || w.transientFor === owner)) {
+                continue;
+            }
+            const rest = w.desktops.filter(x => x.id !== d.id);
+            w.desktops = rest.length > 0 ? rest : [first];
+        }
+        if (owner) {
+            tracked.set(key(owner), { window: owner, originId: first.id, ownId: d.id });
+        } else {
+            workspace.removeDesktop(d);
+        }
+        log((owner ? "adopt " : "remove ") + d.name);
+    }
+}
+
+cleanup();
 workspace.windowAdded.connect(attach);
 workspace.windowRemoved.connect(w => forget(key(w)));
 workspace.windowList().forEach(attach);

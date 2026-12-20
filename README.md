@@ -45,7 +45,7 @@ Eigene KWin-Skripte, nur für KDE Plasma 6.
 
 | Skript | Zweck |
 |---|---|
-| [`maximizespace`](kwin/maximizespace/README.md) | Maximieren wie macOS Spaces: Das Fenster bekommt eine eigene Arbeitsfläche. Beim Aufheben oder Minimieren geht es auf die erste Arbeitsfläche, die eigene wird entfernt. |
+| [`maximizespace`](kwin/maximizespace/README.md) | Maximieren wie macOS Spaces: Das Fenster bekommt eine eigene Arbeitsfläche. Beim Aufheben oder Minimieren geht es auf die erste Arbeitsfläche, die eigene wird entfernt. **Achtung:** Beim Laden bleiben nur `Desktop`, `cY` und `Gaming` bestehen, alle anderen Arbeitsflächen werden entfernt (anpassbar über `PERMANENT` in `main.js`). |
 
 ```sh
 kpackagetool6 --type=KWin/Script -i kwin/maximizespace
