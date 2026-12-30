@@ -38,3 +38,19 @@ Hinweise: `agnoster` braucht eine Powerline-fähige Schrift; die `de_DE`-Locale 
 [Herdr](https://herdr.dev)-Konfiguration (Theme, Keybindings für Plugin-Aktionen) plus `setup.sh`: verlinkt `config.toml` nach `~/.config/herdr/` und linkt die Plugins aus einem lokalen Clone von [`comcy/herdr-plugins`](https://github.com/comcy/herdr-plugins). Danach `herdr server reload-config`. Für die native **herdr-app**: `herdr/app/keys.json` (Keybindings, u. a. `ctrl-shift-g` → gh-watch) wird nach `~/.config/herdr-app/` kopiert (Backup `.bak`), Mods + Layout `main-code` kommen aus [`herdr-plugins/herdr-app`](https://github.com/comcy/herdr-plugins/tree/main/herdr-app) (`install.sh`). Danach `herdr-app do layout.switch --name main-code`.
 
 **Frischer Rechner:** `herdr/setup.sh` ausführen (klont `herdr-plugins` nach `~/Workspace/herdr-plugins`, falls es fehlt), dann `herdr-app do layout.switch --name main-code`. Voraussetzungen, die das Skript nicht installiert: `herdr`/`herdr-app`, `gh` (eingeloggt), `jq`, optional `az`+`az login` (ado-watch), `nvim`, `code`, `docker`.
+
+## audio/
+
+Logitech **G432** unter Linux (PipeWire). Das Headset vergisst den Sidetone-Wert bei jedem Neueinstecken, und nach dem Standby liefert sein Mikro oft keine Daten mehr. In beiden Fällen muss es neu eingestellt werden. `audio/g432` macht das:
+
+| Befehl | Zweck |
+|---|---|
+| `g432 fix` | Sidetone setzen (Standard 64, anpassbar mit `G432_SIDETONE=0…128`) und das Mikro in PipeWire neu öffnen. Von Hand, wenn das Mikro hängt oder du dich nicht hörst. |
+| `g432 watch` | Führt `fix` nach jedem Aufwachen aus dem Standby und bei jedem Neueinstecken aus. Läuft als User-Dienst `g432-watch.service`. |
+
+```sh
+sudo pacman -S headsetcontrol    # bringt auch die udev-Regel für den Zugriff ohne root mit
+audio/setup.sh                   # verlinkt g432 nach ~/.local/bin und aktiviert den Dienst
+```
+
+Hinweise: Kein sudo nötig, abgesehen von der Paketinstallation. `setup.sh` verlinkt auf diesen Checkout, nach einem Umzug des Repos also erneut ausführen. Spiele, die beim Neueinstecken laufen (z. B. Hunt unter Proton), verlieren dabei oft ihren Ton und müssen neu gestartet werden; das kann das Skript nicht beheben.
