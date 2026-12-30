@@ -1,0 +1,40 @@
+#!/bin/sh
+# Logitech G432 on Linux (PipeWire): restore sidetone, unstick the mic.
+#   g432 fix    set sidetone and reopen the mic once
+#   g432 watch  run `fix` after every resume from suspend and on every replug
+# Sidetone level 0-128 via G432_SIDETONE (default 64).
+set -eu
+sidetone=${G432_SIDETONE:-64}
+
+source_name() { pactl list short sources | awk '/alsa_input\..*G432/{print $2; exit}'; }
+
+fix() {
+    headsetcontrol -s "$sidetone" >/dev/null 2>&1 || echo "g432: sidetone not set (headset missing?)" >&2
+    src=$(source_name)
+    [ -n "$src" ] || { echo "g432: no G432 mic found" >&2; return 0; }
+    # After a resume the USB mic often delivers no data; reopening the device fixes it.
+    pactl suspend-source "$src" 1 && pactl suspend-source "$src" 0
+    echo "g432: sidetone $sidetone, mic reopened ($src)"
+}
+
+# Fires once per resume and once per newly plugged G432.
+events() {
+    gdbus monitor --system --dest org.freedesktop.login1 --object-path /org/freedesktop/login1 \
+        | grep --line-buffered 'PrepareForSleep (false' &
+    pactl subscribe | grep --line-buffered "'new' on source #" &
+    wait
+}
+
+watch() {
+    fix
+    events | while read -r _; do
+        sleep 3 # give USB and PipeWire time to settle
+        fix || true
+    done
+}
+
+case ${1:-} in
+    fix) fix ;;
+    watch) watch ;;
+    *) echo "usage: g432 fix|watch" >&2; exit 2 ;;
+esac

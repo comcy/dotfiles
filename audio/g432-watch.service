@@ -1,0 +1,12 @@
+[Unit]
+Description=Logitech G432: restore sidetone and unstick the mic after resume and replug
+After=pipewire-pulse.service
+Wants=pipewire-pulse.service
+
+[Service]
+ExecStart=%h/.local/bin/g432 watch
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
